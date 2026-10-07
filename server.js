@@ -9,4 +9,6 @@ app.listen(3000, function(){
     console.log("o nosso servidor está na porta 3000")
 })
 
-app.get('/ler',(request, response))
+api.get('/ler',(request, res)=>{
+    res.send('Ola, mundo')
+})
