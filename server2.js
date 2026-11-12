@@ -1,6 +1,7 @@
 const express = require ('express');
 const api = express ();
 const {MongoClient} = require('mongodb');
+const ObjectId = require('mongodb').ObjectId;
 const dotenv = require ('dotenv');
 
 dotenv.config()
@@ -33,7 +34,7 @@ api.get('/show', async (req, res) => {
 })
 
 api.get('/edit/:id', async(req, res) =>{
-    const crud = await collection.find({_id: new ObjectId (req.params.id)})
+    const crud = await collection.find({_id: new ObjectId (req.params.id)}).toArray()
     req.render('edit2.ejs', {crud})
 })
 
