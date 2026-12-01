@@ -1,20 +1,41 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 
 <head>
     <meta charset="UTF-8">
-    <title>My CRUD in NodeJS</title>
+    <title>Cadastrar</title>
 </head>
 
 <body>
-    <h2>Registrar<h2>
-           <form action="/show" method="POST"> 
-                <input type="text" placeholder="nome" name="nome">
-                <input type="text"placeholder="cpf" name="cpf">
-                 <input type="email"placeholder="email" name="email">
-                 <input type="text"placeholder="telefone" name="telefone">
-                <button type="submit">Submit</button> 
-</body>
 
+    <h2>Registrar</h2>
+
+    <form action="/show" method="POST">
+
+        <label>Nome:</label>
+        <input type="text" placeholder="Nome" name="nome" required>
+
+        <br><br>
+
+        <label>E-mail:</label>
+        <input type="email" placeholder="E-mail" name="email" required>
+
+        <br><br>
+
+        <label>Senha:</label>
+        <input type="password" placeholder="Senha" name="senha" required>
+
+        <br><br>
+
+        <label>Data de nascimento:</label>
+        <input type="date" name="dataNascimento" required>
+
+        <br><br>
+
+        <button type="submit">Cadastrar</button>
+
+    </form>
+
+</body>
 </html>
-      
