@@ -4,36 +4,54 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Meu editar</title>
+    <title>My CRUD in NodeJS</title>
 </head>
 
 <body>
 
-    <h2>Editar Registro</h2>
+    <h2>Registros</h2>
 
-    <% crud.forEach(function(details) { %>
+    <table border="1">
 
-        <form action="/edit/<%= details._id %>" method="POST">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Senha</th>
+                <th>Data de nascimento</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
 
-            <input type="text" value="<%= details.nome %>" name="nome">
+        <tbody>
 
-            <input type="text" value="<%= details.cpf %>" name="cpf">
+            <% crud.forEach(function(details) { %>
 
-            <input type="text" value="<%= details.email %>" name="email">
+                <tr>
+                    <td><%= details.nome %></td>
 
-            <input type="text" value="<%= details.telefone %>" name="telefone">
+                    <td><%= details.email %></td>
 
-            <br><br>
+                    <td>********</td>
 
-            <button type="button">
-                <a href="/show">Todos</a>
-            </button>
+                    <td><%= details.dataNascimento %></td>
 
-            <button type="submit">Editar</button>
+                    <td>
+                        <a href="/edit/<%= details._id %>">Editar</a>
+                        |
+                        <a href="/delete/<%= details._id %>">Excluir</a>
+                    </td>
+                </tr>
 
-        </form>
+            <% }) %>
 
-    <% }) %>
+        </tbody>
+
+    </table>
+
+    <br>
+
+    <a href="/index">Novo</a>
 
 </body>
 </html>
