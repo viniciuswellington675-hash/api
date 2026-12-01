@@ -1,74 +1,155 @@
-const express = require ('express');
-const api = express ();
-const {MongoClient} = require('mongodb');
-const ObjectId = require('mongodb').ObjectId;
-const dotenv = require ('dotenv');
 
-dotenv.config()
+const express = require('express');
+const api = express();
+const { MongoClient, ObjectId } = require('mongodb');
+const dotenv = require('dotenv');
 
-const url = process.env.DATABASE_URL
+dotenv.config();
 
-const client = new MongoClient(url)
-let collection
+const url = process.env.DATABASE_URL;
+const client = new MongoClient(url);
 
-api.set('view engine', 'ejs')
-api.use(express.urlencoded({ extended: true }))
+let collection;
 
+api.set('view engine', 'ejs');
+api.use(express.urlencoded({ extended: true }));
+
+// Página de cadastro
 api.get('/index', (req, res) => {
     res.render('index2.ejs');
 });
 
+// Cadastrar
 api.post('/show', async (req, res) => {
-    await collection.insertOne({
-        nome: req.body.nome,
-        cpf: req.body.cpf,
-        email: req.body.email,
-        telefone: req.body.telefone
-    });
-    res.redirect('/show')
-})
+    try {
+        console.log('DADOS RECEBIDOS:', req.body);
 
-api.get('/show', async (req, res) => {
-    const crud = await collection.find().toArray()
-    res.render('show2.ejs', {crud})
-})
+        const novoRegistro = {
+            nome: req.body.nome,
+            email: req.body.email,
+            senha: req.body.senha,
+            dataNascimento: req.body.dataNascimento
+        };
 
-api.get('/edit/:id', async(req, res) =>{
-    const crud = await collection.find({_id: new ObjectId (req.params.id)}).toArray()
-    req.render('edit2.ejs', {crud})
-})
+        console.log('REGISTRO:', novoRegistro);
 
-api.post('/edit/:id', async(req, res) =>{
-    await collection.updateOne(
-        {_id: new ObjectId(req.params.id)},
-        {
-            $set:{
-                 nome: req.body.nome,
-                 cpf: req.body.cpf,
-                 email: req.body.email,
-                 telefone: req.body.telefone
-            }
+        if (!novoRegistro.senha || !novoRegistro.dataNascimento) {
+            return res.status(400).send(
+                'Erro: senha ou data de nascimento não foram recebidas. Confira o formulário.'
+            );
         }
-    )
-    res.redirect('/show')
-})
 
-api.get('/delete/:id', async (req, res) =>{
-    await collection.deleteOne({_id: new ObjectId(req.params.id)})
-    res.redirect('show')
-})
+        await collection.insertOne(novoRegistro);
 
-async function iniciar(){
-    await client.connect()
-    const db = client.db('aluno')
-    collection = db.collection('crud')
-    console.log("conectou com o nosso banco")
+        console.log('Cadastro realizado com sucesso!');
 
-    api.listen(3000, function(){
-    console.log("o nosso servidor esta rodando a porta 3000")
-})
+        res.redirect('/show');
+
+    } catch (erro) {
+        console.error('Erro ao cadastrar:', erro);
+        res.status(500).send('Erro ao cadastrar');
+    }
+});
+
+// Mostrar registros
+api.get('/show', async (req, res) => {
+    try {
+        const crud = await collection.find().toArray();
+        res.render('show2.ejs', { crud });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send('Erro ao listar');
+    }
+});
+
+// Abrir edição
+api.get('/edit/:id', async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('ID inválido');
+        }
+
+        const registro = await collection.findOne({
+            _id: new ObjectId(req.params.id)
+        });
+
+        if (!registro) {
+            return res.status(404).send('Registro não encontrado');
+        }
+
+        console.log('REGISTRO ENCONTRADO:', registro);
+
+        res.render('edit2.ejs', {
+            crud: [registro]
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send('Erro ao abrir edição');
+    }
+});
+
+// Atualizar
+api.post('/edit/:id', async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('ID inválido');
+        }
+
+        console.log('DADOS DA EDIÇÃO:', req.body);
+
+        await collection.updateOne(
+            { _id: new ObjectId(req.params.id) },
+            {
+                $set: {
+                    nome: req.body.nome,
+                    email: req.body.email,
+                    senha: req.body.senha,
+                    dataNascimento: req.body.dataNascimento
+                }
+            }
+        );
+
+        res.redirect('/show');
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send('Erro ao editar');
+    }
+});
+
+// Excluir
+api.get('/delete/:id', async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('ID inválido');
+        }
+
+        await collection.deleteOne({
+            _id: new ObjectId(req.params.id)
+        });
+
+        res.redirect('/show');
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send('Erro ao excluir');
+    }
+});
+
+// Conectar ao banco
+async function iniciar() {
+    await client.connect();
+
+    const db = client.db('aluno');
+    collection = db.collection('crud');
+
+    console.log('Conectado ao MongoDB!');
+
+    api.listen(3000, () => {
+        console.log('Servidor rodando na porta 3000');
+    });
 }
 
-iniciar().catch(function(erro){
-    console.erro("erro ao iniciar", erro)
-})
+iniciar().catch(console.error);
