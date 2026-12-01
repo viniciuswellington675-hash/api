@@ -12,24 +12,34 @@
     <h2>Editar Registro</h2>
 
     <% crud.forEach(function(details) { %>
+        
+        <pre><%= JSON.stringify(details, null, 2) %></pre>
 
         <form action="/edit/<%= details._id %>" method="POST">
 
-            <input type="text" value="<%= details.nome %>" name="nome">
-
-            <input type="text" value="<%= details.cpf %>" name="cpf">
-
-            <input type="text" value="<%= details.email %>" name="email">
-
-            <input type="text" value="<%= details.telefone %>" name="telefone">
+            <label>Nome:</label>
+            <input type="text" value="<%= details.nome || '' %>" name="nome">
 
             <br><br>
 
-            <button type="button">
-                <a href="/show">Todos</a>
-            </button>
+            <label>E-mail:</label>
+            <input type="email" value="<%= details.email || '' %>" name="email">
+
+            <br><br>
+
+            <label>Senha:</label>
+            <input type="password" value="<%= details.senha || '' %>" name="senha">
+
+            <br><br>
+
+            <label>Data de nascimento:</label>
+            <input type="date" value="<%= details.dataNascimento || '' %>" name="dataNascimento">
+
+            <br><br>
 
             <button type="submit">Editar</button>
+
+            <a href="/show">Todos</a>
 
         </form>
 
@@ -37,3 +47,4 @@
 
 </body>
 </html>
+
